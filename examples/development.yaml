@@ -1,0 +1,15 @@
+# Overlay for a local, throwaway fleet. Apply on top of fleet.yaml.
+fleet:
+  environment: development
+mongodb:
+  install_method: image
+backend:
+  type: docker
+  substrate: container
+security:
+  keyfile: {provider: env, key: FLEET_KEYFILE}
+  tls:
+    mode: disabled
+  users:
+    - name: orders-app
+      password: {provider: env, key: FLEET_APP_PASSWORD}

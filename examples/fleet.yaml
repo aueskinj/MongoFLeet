@@ -1,0 +1,44 @@
+# Base manifest. Use as is (staging) or with an overlay:
+#   python -m fleet_core validate examples/fleet.yaml --overlay examples/production.yaml
+api_version: mongofleet.dev/v1alpha1
+fleet:
+  name: orders
+  environment: staging
+mongodb:
+  version: "8.0"
+  install_method: package
+backend:
+  type: linux
+  substrate: vm
+replica_set:
+  name: rs0
+  members:
+    - {name: db-1, host: db-1.example.internal, zone: zone-a}
+    - {name: db-2, host: db-2.example.internal, zone: zone-b}
+    - {name: db-3, host: db-3.example.internal, zone: zone-c}
+security:
+  keyfile: {provider: vault, key: orders/keyfile}
+  tls:
+    mode: requireTLS
+    ca: {provider: vault, key: orders/ca}
+    certificate_key: {provider: vault, key: orders/server-pem}
+  users:
+    - name: orders-app
+      roles: [{role: readWrite, db: orders}]
+      password: {provider: vault, key: orders/app-password}
+backup:
+  destinations:
+    - name: offsite
+      type: s3
+      bucket: orders-backups
+      credentials: {provider: vault, key: orders/s3}
+  policies:
+    - name: nightly
+      destination: offsite
+      schedule: "0 2 * * *"
+      encryption_key: {provider: vault, key: orders/backup-key}
+      retention: {keep_days: 30}
+monitoring:
+  metrics: {enabled: true}
+resources:
+  oplog_size_mb: 4096

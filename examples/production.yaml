@@ -1,0 +1,8 @@
+# Overlay for production. Apply on top of fleet.yaml.
+fleet:
+  environment: production
+resources:
+  cpus: 8
+  memory_gib: 32
+  storage_gib: 500
+  oplog_size_mb: 51200
