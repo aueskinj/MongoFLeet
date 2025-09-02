@@ -44,7 +44,7 @@ class FakeBackend(Backend):
             }
         )
 
-    def execute(self, action: Action, *, timeout):
+    def execute(self, manifest, action: Action, *, timeout):
         name = action.member.name
         now = self.state.get(name, MemberState(name, False, False, False))
         installed, configured, running = now.installed, now.configured, now.running

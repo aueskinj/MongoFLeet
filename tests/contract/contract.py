@@ -19,26 +19,28 @@ class BackendContract:
         member = manifest.replica_set.members[0]
         for kind in [*ONCE, ActionKind.STOP, ActionKind.REMOVE]:
             action = Action(kind, member, f"op-{kind}")
-            first = backend.execute(action, timeout=5)
+            first = backend.execute(manifest, action, timeout=5)
             assert first.changed
             assert first.operation_id == action.operation_id
-            assert not backend.execute(action, timeout=5).changed
+            assert not backend.execute(manifest, action, timeout=5).changed
 
     def test_discover_reflects_execute(self, backend, manifest):
         member = manifest.replica_set.members[0]
         for kind in ONCE:
-            backend.execute(Action(kind, member, "op"), timeout=5)
+            backend.execute(manifest, Action(kind, member, "op"), timeout=5)
         state = backend.discover(manifest, timeout=5).members[member.name]
         assert state.installed and state.configured and state.running
 
     def test_restart_always_changes(self, backend, manifest):
         member = manifest.replica_set.members[0]
         for kind in ONCE:
-            backend.execute(Action(kind, member, "op"), timeout=5)
+            backend.execute(manifest, Action(kind, member, "op"), timeout=5)
         for _ in range(2):
-            assert backend.execute(Action(ActionKind.RESTART, member, "r"), timeout=5).changed
+            assert backend.execute(
+                manifest, Action(ActionKind.RESTART, member, "r"), timeout=5
+            ).changed
 
     def test_impossible_action_raises(self, backend, manifest):
         member = manifest.replica_set.members[0]
         with pytest.raises(self.error):
-            backend.execute(Action(ActionKind.START, member, "op"), timeout=5)
+            backend.execute(manifest, Action(ActionKind.START, member, "op"), timeout=5)

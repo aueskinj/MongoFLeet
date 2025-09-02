@@ -13,3 +13,8 @@ An abstract `Backend` class defines the operations. Each backend declares a capa
 ## Consequences
 
 Capability mismatches are reported before any change. Adding a backend needs no orchestration change. Registration is one explicit line.
+
+## Amendment (phase 2)
+
+`execute` also receives the manifest: a member alone does not carry the replica set
+name, version or fleet identity that a real backend needs.
