@@ -76,10 +76,11 @@ class TestFakeBackend(BackendContract):
         return FakeBackend()
 
 
-def test_default_backends_are_declared_but_not_implemented():
+def test_only_docker_is_implemented():
     registry = default_registry()
     assert registry.names() == ["docker", "juju", "linux"]
-    for name in registry.names():
+    assert registry.is_implemented("docker")
+    for name in ("juju", "linux"):
         assert not registry.is_implemented(name)
         with pytest.raises(BackendError, match="not implemented"):
             registry.create(name)

@@ -5,6 +5,7 @@ requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests", "tests/contract"]
 addopts = "-ra --strict-markers"
 
 [tool.ruff]
@@ -22,3 +23,7 @@ python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "packages/fleet-core/src"
+
+[[tool.mypy.overrides]]
+module = ["docker.*", "pymongo.*", "requests.*"]
+ignore_missing_imports = true

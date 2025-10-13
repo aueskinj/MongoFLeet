@@ -16,7 +16,7 @@ def test_examples_are_valid_without_findings_in_production(overlay, capsys):
     assert main(args) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["valid"]
-    assert result["backend_implemented"] is False
+    assert result["backend_implemented"] is (overlay == "development.yaml")
     if overlay == "production.yaml":
         assert result["issues"] == []
 

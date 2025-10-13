@@ -55,7 +55,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             for key, value in result["topology"].items():
                 print(f"{key.replace('_', ' ')}: {value}")
             if not result["backend_implemented"]:
-                print("note: this backend cannot deploy yet")
+                print("note: this backend is not implemented yet")
         print("valid" if report.ok else "invalid")
     return 0 if report.ok else 1
 

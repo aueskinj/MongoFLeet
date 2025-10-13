@@ -2,7 +2,8 @@
 
 from collections.abc import Callable
 
-from fleet_core.backends.base import Backend, BackendProfile, Capability
+from fleet_core.backends.base import Backend, BackendProfile
+from fleet_core.backends.profiles import DOCKER, JUJU, LINUX
 from fleet_core.exceptions import BackendError
 
 BackendFactory = Callable[[], Backend]
@@ -39,20 +40,16 @@ class BackendRegistry:
         return factory()
 
 
+def _docker() -> Backend:
+    from fleet_core.backends.docker import DockerBackend
+
+    return DockerBackend()
+
+
 def default_registry() -> BackendRegistry:
-    """Profiles of the three planned backends. None has an implementation yet."""
-    cap = Capability
-    machine = frozenset({cap.HOST_FILESYSTEM, cap.PACKAGE_INSTALL, cap.SYSTEMD})
+    """Docker is usable (development only). Linux and Juju are declared profiles."""
     registry = BackendRegistry()
-    registry.register(BackendProfile("linux", {s: machine for s in ("vm", "lxd", "bare-metal")}))
-    registry.register(
-        BackendProfile(
-            "juju",
-            {
-                **{s: machine for s in ("vm", "lxd", "bare-metal")},
-                "kubernetes": frozenset({cap.CONTAINER_IMAGE}),
-            },
-        )
-    )
-    registry.register(BackendProfile("docker", {"container": frozenset({cap.CONTAINER_IMAGE})}))
+    registry.register(LINUX)
+    registry.register(JUJU)
+    registry.register(DOCKER, _docker)
     return registry
