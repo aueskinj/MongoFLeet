@@ -1,0 +1,22 @@
+# Throwaway three-node fleet in Docker. No authentication, no TLS.
+#   python -m fleet_core.local up examples/local.yaml
+api_version: mongofleet.dev/v1alpha1
+fleet:
+  name: local
+  environment: development
+mongodb:
+  version: "8.0"
+  install_method: image
+backend:
+  type: docker
+  substrate: container
+replica_set:
+  name: rs0
+  members:
+    - {name: mongo-1, host: mongo-1, port: 27017}
+    - {name: mongo-2, host: mongo-2, port: 27018}
+    - {name: mongo-3, host: mongo-3, port: 27019}
+security:
+  authorization: false
+resources:
+  oplog_size_mb: 990

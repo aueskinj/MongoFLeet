@@ -27,7 +27,8 @@ Overlay semantics: ADR 0004. Maximum file size is 1 MB.
 A secret is always `{provider: env|juju|vault, key: ...}`. Priority defaults to 0
 for hidden, arbiter and non-voting members, otherwise 1.
 
-Declaring a setting does not apply it: nothing in this release changes infrastructure.
+Declaring a setting does not apply it. Only the Docker backend changes anything, and only
+for development manifests with authorization and TLS off (`examples/local.yaml`).
 
 ## Validation codes
 

@@ -29,7 +29,10 @@ Connect = Callable[[Member], AdminClient]
 
 class _PyMongoClient:
     def __init__(self, host: str, port: int, timeout: float) -> None:
-        from pymongo import MongoClient
+        try:
+            from pymongo import MongoClient
+        except ImportError:
+            raise MongoCommandError("install fleet-core[mongodb] to talk to MongoDB") from None
 
         millis = int(timeout * 1000)
         # directConnection: talk to this member only, and do not resolve the set's
