@@ -96,8 +96,24 @@ def _ping(connect: Connect, member: Member) -> bool | None:
     return True
 
 
-def _oplog_window_hours(client: AdminClient) -> float | None:
+def _oplog_is_full(client: AdminClient) -> bool:
+    reply = client.run(
+        {"aggregate": "oplog.rs", "pipeline": [{"$collStats": {"storageStats": {}}}], "cursor": {}},
+        "local",
+    )
+    stats = reply["cursor"]["firstBatch"][0]["storageStats"]
+    return bool(stats["size"] >= 0.9 * stats["maxSize"])
+
+
+def oplog_window_hours(client: AdminClient) -> float | None:
+    """Hours of history the oplog retains, or None if that cannot be judged yet.
+
+    Until the oplog has filled up, nothing has been discarded and the span only
+    reflects how long the set has existed.
+    """
     try:
+        if not _oplog_is_full(client):
+            return None
         ends = []
         for direction in (1, -1):
             reply = client.run(
@@ -110,11 +126,7 @@ def _oplog_window_hours(client: AdminClient) -> float | None:
 
 
 def collect_health(manifest: FleetManifest, connect: Connect) -> HealthReport:
-    """Report from the primary's point of view when there is one.
-
-    The oplog window is the span currently stored, so a newly created set reports
-    a short window until it has accumulated history.
-    """
+    """Report from the primary's point of view when there is one."""
     fallback: HealthReport | None = None
     reachable = 0
     for member in manifest.replica_set.members:
@@ -133,7 +145,7 @@ def collect_health(manifest: FleetManifest, connect: Connect) -> HealthReport:
                 status,
                 config,
                 alerts=manifest.monitoring.alerts,
-                oplog_window_hours=_oplog_window_hours(client) if is_primary else None,
+                oplog_window_hours=oplog_window_hours(client) if is_primary else None,
             )
         except MongoCommandError:
             continue

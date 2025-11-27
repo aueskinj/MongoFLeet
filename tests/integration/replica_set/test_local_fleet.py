@@ -10,7 +10,7 @@ from fleet_core.backends.docker.backend import container_name
 from fleet_core.config import load_manifest
 from fleet_core.local import _connect_loopback, up
 from fleet_core.mongodb import HealthState, collect_health
-from fleet_core.mongodb.replica_set import Clock, poll
+from fleet_core.mongodb.replica_set import Clock, _oplog_is_full, poll
 from fleet_core.validation import require_valid
 
 pytestmark = pytest.mark.skipif(
@@ -35,6 +35,13 @@ def test_deploy_is_idempotent_and_survives_primary_loss():
         report = up(manifest, backend, _connect_loopback, timeout=120)
         assert report.state is HealthState.HEALTHY
         old = primary_of(report)
+        # The oplog warning is skipped on errors, so prove the query works on a real server.
+        member = next(m for m in manifest.replica_set.members if old.startswith(f"{m.name}:"))
+        client = _connect_loopback(member)
+        try:
+            assert _oplog_is_full(client) is False
+        finally:
+            client.close()
         box = engine.containers.get(container_name("it-local", old.split(":")[0]))
         box.kill()
 
